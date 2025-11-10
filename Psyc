@@ -1,0 +1,61 @@
+-- psycho_menu/client.lua
+local isMenuOpen = false
+local logoDict, logoName = "psycho_logo", "psycho_logo"
+local logoUrl = "https://raw.githubusercontent.com/gren55236-cmyk/psycho/refs/heads/main/p%20header.jpg"
+
+-- Load logo via CreateDui (FiveM native)
+CreateThread(function()
+    local txd = CreateRuntimeTxd(logoDict)
+    local duiObj = CreateDui(logoUrl, 400, 400) -- 400x400 as you requested
+    local duiHandle = GetDuiHandle(duiObj)
+    CreateRuntimeTextureFromDuiHandle(txd, logoName, duiHandle)
+end)
+
+local function DrawTxt(x, y, scale, text, r, g, b, a)
+    SetTextFont(4)
+    SetTextScale(scale, scale)
+    SetTextColour(r, g, b, a)
+    SetTextCentre(false)
+    SetTextEntry("STRING")
+    AddTextComponentString(text)
+    DrawText(x, y)
+end
+
+local function DrawLogo(dict, name, x, y, w, h, a)
+    if not HasStreamedTextureDictLoaded(dict) then
+        RequestStreamedTextureDict(dict, true)
+        while not HasStreamedTextureDictLoaded(dict) do Wait(0) end
+    end
+    DrawSprite(dict, name, x, y, w, h, 0.0, 255, 255, 255, a or 255)
+end
+
+local function DrawMenu()
+    local baseX, baseY = 0.15, 0.35
+    local width = 0.25
+    local headerHeight = 0.07
+    local bodyHeight = 0.20
+
+    DrawRect(baseX + width/2, baseY - 0.10, width, headerHeight, 120, 0, 180, 255) -- purple header
+    DrawTxt(baseX + 0.01, baseY - 0.13, 0.45, "PSYCHO MENU", 255, 255, 255, 255)
+
+    DrawLogo(logoDict, logoName, baseX + width/2, baseY - 0.25, 0.25, 0.25, 255)
+
+    DrawRect(baseX + width/2, baseY + 0.1, width, bodyHeight, 120, 0, 180, math.floor(0.7 * 255)) -- 70% opacity
+
+    DrawTxt(baseX + 0.02, baseY + 0.05, 0.38, "Option 1", 255, 255, 255, 255)
+    DrawTxt(baseX + 0.02, baseY + 0.10, 0.38, "Option 2", 255, 255, 255, 255)
+end
+
+-- Toggle menu with Insert (control 121)
+CreateThread(function()
+    while true do
+        Wait(0)
+        if IsControlJustPressed(0, 121) then
+            isMenuOpen = not isMenuOpen
+        end
+
+        if isMenuOpen then
+            DrawMenu()
+        end
+    end
+end)
